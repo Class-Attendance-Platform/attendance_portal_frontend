@@ -6,7 +6,7 @@ const WEB_BUILD = path.join(__dirname, '..', 'web-build');
 const APP_ICON = path.join(__dirname, '..', 'assets', 'images', 'icon.png');
 const APP_TITLE = 'HSTU Attendance Portal';
 const APP_ORIGIN = 'app://local';
-const DEFAULT_API_BASE = process.env.PORTAL_API_URL || 'https://attendanceportal.sakibkx.tech';
+const DEFAULT_API_BASE = process.env.PORTAL_API_URL || 'http://localhost:8000';
 const DEV_SERVER_URL = process.env.PORTAL_DEV_URL;
 
 const CONTENT_TYPES = {
@@ -93,6 +93,14 @@ function goBack() {
   win.webContents.send('go-back');
 }
 
+function goToLogin() {
+  const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.focus();
+  win.webContents.send('go-to-login');
+}
+
 function buildMenu() {
   const isMac = process.platform === 'darwin';
   return Menu.buildFromTemplate([
@@ -120,6 +128,7 @@ function buildMenu() {
       label: 'Window',
       submenu: [
         { label: 'Back', accelerator: 'Escape', registerAccelerator: false, click: goBack },
+        { label: 'Go to Login', click: goToLogin },
         { type: 'separator' },
         { role: 'minimize' },
         { role: 'zoom' },

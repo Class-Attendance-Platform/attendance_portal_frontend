@@ -22,6 +22,7 @@ import {
 import { ADMIN_ERRORS, adminApi, type PendingUser } from '@/lib/api';
 import { toApiError } from '@/lib/api/client';
 import { EMPTY, formatDate, fullName, levelTermLabel, plural, roleLabel } from '@/lib/format';
+import { colors } from '@/lib/theme';
 
 const idLabel = (user: PendingUser) =>
   user.role === 'STUDENT'
@@ -200,7 +201,7 @@ export default function AdminApprovals() {
           <View className="flex-row items-center justify-between py-3">
             <View className="flex-1 pr-4">
               <View className="flex-row items-center gap-2">
-                <Shield size={18} color="#4f46e5" />
+                <Shield size={18} color={colors.roleAdmin} />
                 <Text weight="semibold">Admin</Text>
                 <Pill
                   label={autoApproval.data?.admin ? 'Auto-Approved' : 'Manual Review'}
@@ -224,7 +225,7 @@ export default function AdminApprovals() {
           <View className="flex-row items-center justify-between py-3">
             <View className="flex-1 pr-4">
               <View className="flex-row items-center gap-2">
-                <Presentation size={18} color="#0284c7" />
+                <Presentation size={18} color={colors.roleTeacher} />
                 <Text weight="semibold">Teacher</Text>
                 <Pill
                   label={autoApproval.data?.teacher ? 'Auto-Approved' : 'Manual Review'}
@@ -248,7 +249,7 @@ export default function AdminApprovals() {
           <View className="flex-row items-center justify-between py-3">
             <View className="flex-1 pr-4">
               <View className="flex-row items-center gap-2">
-                <GraduationCap size={18} color="#16a34a" />
+                <GraduationCap size={18} color={colors.roleStudent} />
                 <Text weight="semibold">Student</Text>
                 <Pill
                   label={autoApproval.data?.student ? 'Auto-Approved' : 'Manual Review'}

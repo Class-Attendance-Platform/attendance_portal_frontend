@@ -63,10 +63,12 @@ export default function RootLayout() {
     };
     const offSettings = window.desktop?.onOpenServerSettings(() => router.push('/server'));
     const offBack = window.desktop?.onGoBack?.(goBack);
+    const offLogin = window.desktop?.onGoToLogin?.(() => router.replace('/login'));
     window.addEventListener('keydown', onKeyDown);
     return () => {
       offSettings?.();
       offBack?.();
+      offLogin?.();
       window.removeEventListener('keydown', onKeyDown);
     };
   }, []);

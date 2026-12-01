@@ -78,7 +78,7 @@ export default function LoginScreen() {
   const checkingIn = redirect?.startsWith('/check-in') || redirect?.startsWith('/student/check-in');
 
   return (
-    <PublicPage title="Sign in" footerLinks={[{ label: 'Server address', href: '/server' }]}>
+    <PublicPage title="Sign in">
       <Card className="gap-5">
         <FormHeading title="Sign in" lead="Use the email address of your portal account." />
 

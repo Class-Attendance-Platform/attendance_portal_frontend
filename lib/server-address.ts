@@ -6,6 +6,7 @@ export type DesktopBridge = {
   defaultApiBase: string;
   onOpenServerSettings: (callback: () => void) => () => void;
   onGoBack?: (callback: () => void) => () => void;
+  onGoToLogin?: (callback: () => void) => () => void;
 };
 
 declare global {

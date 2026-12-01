@@ -8,16 +8,11 @@
     "entry": "expo-router/entry"
   },
   "scripts": {
-    "dev": "expo start -c",
-    "android": "expo start -c --android",
-    "ios": "expo start -c --ios",
-    "web": "expo start -c --web",
-    "clean": "rm -rf .expo node_modules",
-    "vercel-build": "expo export --platform web",
+    "dev": "expo start -c --web",
     "build": "expo export --clear --platform web --output-dir web-build",
-    "desktop": "electron desktop/main.js",
-    "desktop:dev": "PORTAL_DEV_URL=http://localhost:8081 electron desktop/main.js",
-    "dist:linux": "npm run build && electron-builder --linux AppImage"
+    "desktop": "npm run build && electron desktop/main.js",
+    "desktop:dev": "./desktop.sh dev",
+    "clean": "rm -rf .expo web-build node_modules"
   },
   "dependencies": {
     "@expo-google-fonts/public-sans": "^0.4.2",
@@ -72,30 +67,5 @@
     "prettier-plugin-tailwindcss": "^0.8.0",
     "typescript": "~5.9.2"
   },
-  "private": true,
-  "build": {
-    "appId": "com.grinch.classattendanceportal",
-    "productName": "HSTU Attendance Portal",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "desktop/**/*",
-      "web-build/**/*",
-      "assets/images/icon.png",
-      "package.json",
-      "!node_modules/**/*",
-      "!**/*.map"
-    ],
-    "extraMetadata": {
-      "main": "desktop/main.js"
-    },
-    "linux": {
-      "target": [
-        "AppImage"
-      ],
-      "category": "Education",
-      "icon": "assets/images/icon.png"
-    }
-  }
+  "private": true
 }

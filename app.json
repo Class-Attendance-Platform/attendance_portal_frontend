@@ -5,29 +5,16 @@
     "author": "Inan Ahammad <user.grinch@gmail.com>",
     "slug": "class-attendance-portal",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "platforms": [
+      "web"
+    ],
     "icon": "./assets/images/icon.png",
     "scheme": "class-attendance-portal",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F5F7F5",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "assetBundlePatterns": [
       "**/*"
     ],
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "package": "com.grinch.classattendanceportal"
-    },
     "web": {
       "bundler": "metro",
       "output": "single",

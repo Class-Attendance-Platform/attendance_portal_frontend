@@ -15,4 +15,9 @@ contextBridge.exposeInMainWorld('desktop', {
     ipcRenderer.on('go-back', listener);
     return () => ipcRenderer.removeListener('go-back', listener);
   },
+  onGoToLogin: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('go-to-login', listener);
+    return () => ipcRenderer.removeListener('go-to-login', listener);
+  },
 });
