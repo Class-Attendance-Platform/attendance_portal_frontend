@@ -13,6 +13,7 @@ import { Text } from '@/components/ui/text';
 import { useAuth } from '@/hooks/AuthContext';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import type { User } from '@/lib/api/types';
+import { departmentShort } from '@/lib/departments';
 import { fullName, roleLabel } from '@/lib/format';
 import { homeFor } from '@/lib/routes';
 import { colors } from '@/lib/theme';
@@ -43,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 }
 
 function userLine(user: User) {
-  return `${roleLabel(user.role)} · CSE`;
+  return `${roleLabel(user.role)} · ${departmentShort(user.department)}`;
 }
 
 function Brand({ size, home, back }: { size: number; home: Href; back: boolean }) {

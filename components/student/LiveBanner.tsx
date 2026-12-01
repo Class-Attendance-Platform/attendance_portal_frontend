@@ -17,7 +17,6 @@ const WHITE_FOCUS_RING =
 export function LiveBanner({ session }: { session: StudentLiveSession }) {
   const { isDesktop } = useBreakpoint();
   const { course } = session;
-  const where = session.delivery === 'ONLINE' ? 'Online class' : 'In class';
   return (
     <View
       role="region"
@@ -38,7 +37,7 @@ export function LiveBanner({ session }: { session: StudentLiveSession }) {
           {`${course.code} is taking attendance now`}
         </Text>
         <Text variant="small" style={{ color: colors.primarySoft }}>
-          {`${course.title} · ${where} · until ${formatTime(session.ends_at)}`}
+          {`${course.title} · until ${formatTime(session.ends_at)}`}
         </Text>
       </View>
       {session.checked_in ? (

@@ -17,11 +17,11 @@ import { Text } from '@/components/ui/text';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { isApiError } from '@/lib/api/client';
 import { SESSION_ERRORS, type LiveSession } from '@/lib/api/sessions';
-import type { Delivery, UUID } from '@/lib/api/types';
+import type { UUID } from '@/lib/api/types';
 import { formatCode, formatCountdown, formatTime } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { cn } from '@/lib/utils';
-import { deliveryLabel, liveHref, methodLabel } from './labels';
+import { liveHref, methodLabel } from './labels';
 import { enterFullScreen } from './live-screen';
 import type { LiveSessionState } from './use-live-session';
 
@@ -46,7 +46,6 @@ export function LivePanel({ session, courseInfoId, live }: LivePanelProps) {
   const [busy, setBusy] = React.useState<'extend' | 'stop' | 'cancel' | null>(null);
   const [maxed, setMaxed] = React.useState(false);
 
-  const delivery: Delivery = live.lists?.delivery ?? session.delivery;
   const total = live.lists?.total ?? 0;
   const checkedIn = live.lists?.checked_in.length ?? 0;
   const ended = !!live.end;
@@ -123,7 +122,7 @@ export function LivePanel({ session, courseInfoId, live }: LivePanelProps) {
       <View className="flex-row flex-wrap items-center justify-between gap-3">
         <View className="flex-row flex-wrap items-center gap-2">
           <Text variant="section">Live session</Text>
-          <Pill label={deliveryLabel(delivery)} tone="primary" dot />
+          <Pill label="Live" tone="primary" dot />
         </View>
         <Text
           weight="bold"
@@ -161,7 +160,7 @@ export function LivePanel({ session, courseInfoId, live }: LivePanelProps) {
         </View>
         <View className="min-w-[200px] flex-1 gap-2.5">
           <Text variant="small" tone="muted">
-            {delivery === 'ONLINE' ? 'Students type this code (or scan the QR on your shared screen)' : 'Students scan the QR, or type this code'}
+            Students scan the QR, or type this code
           </Text>
           <Text
             variant="code"

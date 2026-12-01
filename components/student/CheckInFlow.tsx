@@ -139,7 +139,7 @@ function LiveNow({ sessions, failed }: { sessions: StudentLiveSession[] | null; 
                   key={session.session_id}
                   title={`${session.course.code} · ${session.course.title}`}
                   titleLines={2}
-                  subtitle={`${session.delivery === 'ONLINE' ? 'Online' : 'In class'} · until ${formatTime(session.ends_at)}`}
+                  subtitle={`Open until ${formatTime(session.ends_at)}`}
                   right={
                     session.checked_in ? (
                       <Pill label="Checked in" tone="present" icon={Check} />
@@ -183,7 +183,6 @@ export function CheckInFlow({ sessionId, code: linkCode, oldLink }: CheckInFlowP
   const [codeError, setCodeError] = React.useState<string | null>(null);
   const [codeProblem, setCodeProblem] = React.useState<CheckInProblem | null>(null);
   const [scanNote, setScanNote] = React.useState<string | null>(null);
-  const [scannerWanted, setScannerWanted] = React.useState(false);
   const busy = React.useRef(false);
   const lastLink = React.useRef<QrLink | null>(null);
   const sentLink = React.useRef<string | null>(null);
@@ -356,24 +355,23 @@ export function CheckInFlow({ sessionId, code: linkCode, oldLink }: CheckInFlowP
   }
 
   const target = open.find((session) => session.session_id === sessionId);
-  const onlineOnly = target ? target.delivery === 'ONLINE' : open.length > 0 && open.every((session) => session.delivery === 'ONLINE');
-  const showScanner = HAS_QR_SCANNER && (scannerWanted || (live.sessions === null ? !sessionId : !onlineOnly));
+  const showScanner = HAS_QR_SCANNER;
 
   const scannerCard = showScanner ? (
     <Card title="Scan the QR" className="gap-3">
-      <Text tone="muted">In class, point your camera at the QR code on the screen.</Text>
+      <Text tone="muted">Point your camera at the QR code on the screen.</Text>
       <QrScanner onScan={onScan} paused={!!sending} />
       {scanNote ? <Notice tone="warn" message={scanNote} live /> : null}
     </Card>
   ) : null;
 
   return (
-    <Frame meta={HAS_QR_SCANNER ? 'Scan the QR in class, or type the 6-digit code.' : 'Type the 6-digit code your teacher shows.'}>
+    <Frame meta={HAS_QR_SCANNER ? 'Scan the QR code, or type the 6-digit code.' : 'Type the 6-digit code your teacher shows.'}>
       {oldLink ? (
         <Notice
           tone="warn"
           title="This QR code is from the old app"
-          message="Old QR codes no longer work. Scan the new QR in class, or type the 6-digit code."
+          message="Old QR codes no longer work. Scan the new QR code, or type the 6-digit code."
         />
       ) : null}
       {brokenLink ? (
@@ -382,7 +380,7 @@ export function CheckInFlow({ sessionId, code: linkCode, oldLink }: CheckInFlowP
 
       <LiveNow sessions={live.sessions} failed={live.failed} />
 
-      {onlineOnly ? null : scannerCard}
+      {scannerCard}
 
       <Card title={target ? `Type the code for ${target.course.code}` : 'Type the code'} className="gap-4">
         <TextField
@@ -398,7 +396,7 @@ export function CheckInFlow({ sessionId, code: linkCode, oldLink }: CheckInFlowP
           onSubmitEditing={() => sendCode()}
           autoFocus={Platform.OS === 'web' && isDesktop && !linkCode}
           error={codeError}
-          hint={`Your teacher shows it in class or shares it in an online class. It changes every 30 seconds.`}
+          hint="Your teacher shows this code during the session. It changes every 30 seconds."
           inputStyle={{ fontSize: 28, lineHeight: 36, letterSpacing: 8, fontVariant: ['tabular-nums'], minWidth: 0 }}
           className="mt-1"
         />
@@ -411,9 +409,6 @@ export function CheckInFlow({ sessionId, code: linkCode, oldLink }: CheckInFlowP
           onPress={() => sendCode()}
           fullWidth={!isDesktop}
         />
-        {HAS_QR_SCANNER && !showScanner ? (
-          <Button label="Scan a QR code instead" icon={ScanLine} onPress={() => setScannerWanted(true)} fullWidth={!isDesktop} />
-        ) : null}
         {HAS_QR_SCANNER ? null : (
           <View className="flex-row items-start gap-2 border-t border-border pt-4">
             <Icon as={QrCode} size={20} color="muted" />
@@ -423,8 +418,6 @@ export function CheckInFlow({ sessionId, code: linkCode, oldLink }: CheckInFlowP
           </View>
         )}
       </Card>
-
-      {onlineOnly ? scannerCard : null}
     </Frame>
   );
 }

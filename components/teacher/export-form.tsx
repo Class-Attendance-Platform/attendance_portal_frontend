@@ -15,11 +15,11 @@ import type { UUID } from '@/lib/api/types';
 import { formatDate, formatDateWithWeekday } from '@/lib/format';
 import { ChoiceGroup } from './choice-group';
 
-const FORMATS: { value: ExportFormat; label: string; hint: string }[] = [
-  { value: 'pdf', label: 'PDF', hint: 'PDF: ready to print or send (P = present, A = absent).' },
-  { value: 'xlsx', label: 'Excel', hint: 'Excel: a spreadsheet to sort, filter or add your own columns.' },
-  { value: 'csv', label: 'CSV', hint: 'CSV: a plain table that opens in any spreadsheet program.' },
-  { value: 'docx', label: 'Word', hint: 'Word: a document you can edit before printing.' },
+const FORMATS: { value: ExportFormat; label: string }[] = [
+  { value: 'pdf', label: 'PDF' },
+  { value: 'xlsx', label: 'Excel' },
+  { value: 'csv', label: 'CSV' },
+  { value: 'docx', label: 'Word' },
 ];
 
 type Scope = 'all' | 'date';
@@ -48,11 +48,11 @@ export function ExportForm({ courseInfoId, courseCode, dates, initialDate, onDon
     setError(null);
     try {
       await reportsApi.download(courseInfoId, { format, date: scope === 'date' ? date : null });
-      const what = scope === 'date' && date ? `${courseCode}, ${formatDate(date)}` : `${courseCode}, all classes`;
-      message.success(Platform.OS === 'web' ? `Downloaded ${chosen.label} file (${what}).` : `${chosen.label} file ready (${what}).`);
+      const what = scope === 'date' && date ? `${courseCode}, ${formatDate(date)}` : courseCode;
+      message.success(Platform.OS === 'web' ? `Downloaded ${chosen.label} (${what}).` : `${chosen.label} ready (${what}).`);
       onDone?.();
     } catch (caught) {
-      setError(isApiError(caught) ? caught.message : 'Could not export the file. Please try again.');
+      setError(isApiError(caught) ? caught.message : 'Export failed.');
     } finally {
       setBusy(false);
     }
@@ -62,21 +62,13 @@ export function ExportForm({ courseInfoId, courseCode, dates, initialDate, onDon
     <View className="gap-4">
       <View className="gap-2">
         <Text weight="semibold">Format</Text>
-        <ChoiceGroup<ExportFormat>
-          label="File format"
-          value={format}
-          onChange={setFormat}
-          choices={FORMATS.map((item) => ({ value: item.value, label: item.label }))}
-        />
-        <Text variant="small" tone="muted">
-          {chosen.hint}
-        </Text>
+        <ChoiceGroup<ExportFormat> label="File format" value={format} onChange={setFormat} choices={FORMATS} />
       </View>
 
       <View className="gap-2">
-        <Text weight="semibold">What to export</Text>
+        <Text weight="semibold">Scope</Text>
         <ChoiceGroup<Scope>
-          label="What to export"
+          label="Scope"
           value={scope}
           onChange={setScope}
           choices={[
@@ -87,29 +79,25 @@ export function ExportForm({ courseInfoId, courseCode, dates, initialDate, onDon
         {scope === 'date' ? (
           dates.length ? (
             <Select<string>
-              label="Class date"
+              label="Date"
               value={date}
               onChange={setDate}
               options={dates.map((item) => ({
                 value: item.date,
                 label: formatDateWithWeekday(item.date),
-                description: `${item.present} of ${item.total} present`,
+                description: `${item.present}/${item.total}`,
               }))}
             />
           ) : (
-            <Notice tone="info" message="There are no classes yet, so there is no date to export." />
+            <Notice tone="info" message="No classes recorded yet." />
           )
-        ) : (
-          <Text variant="small" tone="muted">
-            Every class date, with each student&apos;s classes, presents and percentage.
-          </Text>
-        )}
+        ) : null}
       </View>
 
       {error ? <Notice tone="error" message={error} live /> : null}
 
       <Button
-        label={Platform.OS === 'web' ? 'Download' : 'Export and share'}
+        label={Platform.OS === 'web' ? 'Download' : 'Export'}
         variant="primary"
         icon={Download}
         loading={busy}
@@ -124,7 +112,7 @@ export type ExportDialogProps = Omit<ExportFormProps, 'onDone'> & { open: boolea
 
 export function ExportDialog({ open, onClose, ...form }: ExportDialogProps) {
   return (
-    <Dialog open={open} onClose={onClose} title="Export attendance" description={`${form.courseCode}: download the attendance as a file.`}>
+    <Dialog open={open} onClose={onClose} title={`Export ${form.courseCode}`}>
       <View className="pb-5">{open ? <ExportForm {...form} onDone={onClose} /> : null}</View>
     </Dialog>
   );

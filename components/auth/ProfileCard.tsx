@@ -14,6 +14,7 @@ import { useAuth } from '@/hooks/AuthContext';
 import { authApi } from '@/lib/api/auth';
 import { isApiError } from '@/lib/api/client';
 import type { User } from '@/lib/api/types';
+import { departmentLabel, departmentShort } from '@/lib/departments';
 import { formatDate, fullName, levelTermLabel, roleLabel } from '@/lib/format';
 
 function Row({ label, value, first }: { label: string; value: string; first?: boolean }) {
@@ -31,7 +32,7 @@ function profileRows(user: User): { label: string; value: string }[] {
   const rows = [
     { label: 'Email', value: user.email },
     { label: 'Role', value: roleLabel(user.role) },
-    { label: 'Department', value: 'CSE' },
+    { label: 'Department', value: `${departmentLabel(user.department)} (${departmentShort(user.department)})` },
   ];
   if (user.student_profile) {
     rows.push(
@@ -68,7 +69,9 @@ export function ProfileCard({ user }: { user: User }) {
           <Text variant="section" selectable>
             {name}
           </Text>
-          <Text tone="muted">{roleLabel(user.role)} · Department of CSE</Text>
+          <Text tone="muted">
+            {roleLabel(user.role)} · Department of {departmentShort(user.department)}
+          </Text>
         </View>
       </View>
       <View className="border-t border-border">

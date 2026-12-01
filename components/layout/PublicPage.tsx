@@ -53,7 +53,7 @@ export function PublicPage({ children, title, width = 'narrow', footerLinks }: P
                 HSTU Attendance Portal
               </Text>
               <Text variant="small" tone="muted" align="center">
-                Department of Computer Science and Engineering
+                Hajee Mohammad Danesh Science and Technology University
               </Text>
             </View>
           </View>

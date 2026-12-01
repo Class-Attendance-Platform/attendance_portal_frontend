@@ -21,7 +21,7 @@ import { isFutureDate, parseISODate, todayISO } from '@/lib/dates';
 import { formatDate, formatDateTime, formatDateWithWeekday } from '@/lib/format';
 import { cn, FOCUS_RING } from '@/lib/utils';
 import { FlipButton, useCorrection } from './correction';
-import { deliveryLabel, methodLabel, param, rollCallHref } from './labels';
+import { methodLabel, param, rollCallHref } from './labels';
 import { MonthCalendar } from './month-calendar';
 import { inRange, isDateParam, type SemesterRange } from './rules';
 import { useLoad } from './use-load';
@@ -34,7 +34,7 @@ function changedText(log: { changed_by: string | null; changed_at: string | null
 function sessionKind(session: HistoryDay['sessions'][number]): string {
   if (session.mode === 'FACE') return 'Class photo';
   if (session.mode === 'FINGERPRINT') return 'Device';
-  return `Live session (${deliveryLabel(session.delivery).toLowerCase()})`;
+  return 'Live session';
 }
 
 function daySessionsText(day: HistoryDay): string {

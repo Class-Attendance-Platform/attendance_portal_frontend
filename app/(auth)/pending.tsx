@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 
 const STEPS = [
-  'An admin from the Department of CSE checks your details.',
+  'An admin checks your details.',
   'When your account is approved, sign in with your email and password.',
   'If nothing happens for a few days, contact the department office.',
 ];

@@ -28,6 +28,7 @@ export interface StudentRegisterBody {
   password: string;
   first_name: string;
   last_name: string;
+  department: string;
   student_id: number;
   current_level: string;
   current_semester: string;
@@ -39,6 +40,7 @@ export interface TeacherRegisterBody {
   password: string;
   first_name: string;
   last_name: string;
+  department: string;
   employee_id: string;
 }
 
@@ -88,6 +90,7 @@ export const authApi = {
     form.append('password', body.password);
     form.append('first_name', body.first_name);
     form.append('last_name', body.last_name);
+    form.append('department', body.department);
     form.append('student_id', String(body.student_id));
     form.append('current_level', body.current_level);
     form.append('current_semester', body.current_semester);

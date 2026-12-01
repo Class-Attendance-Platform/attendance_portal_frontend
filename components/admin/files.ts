@@ -1,10 +1,9 @@
-import * as Crypto from 'expo-crypto';
 import { Platform } from 'react-native';
 
-import { makeTemporaryPassword as buildTemporaryPassword } from './rules';
+export const DEFAULT_TEMPORARY_PASSWORD = '12345678';
 
-export function makeTemporaryPassword(length = 10): string {
-  return buildTemporaryPassword(length, (values) => Crypto.getRandomValues(values));
+export function makeTemporaryPassword(): string {
+  return DEFAULT_TEMPORARY_PASSWORD;
 }
 
 function csvCell(value: unknown): string {

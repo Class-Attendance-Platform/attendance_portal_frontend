@@ -1,8 +1,8 @@
-import { KeyRound, RefreshCw } from 'lucide-react-native';
+import { KeyRound } from 'lucide-react-native';
 import * as React from 'react';
 import { View } from 'react-native';
 
-import { Button, Dialog, IconButton, Notice, Text, TextField, useMessage } from '@/components/ui';
+import { Button, Dialog, Notice, Text, TextField, useMessage } from '@/components/ui';
 import { adminApi, type ApiError, type UUID } from '@/lib/api';
 import { toApiError } from '@/lib/api/client';
 import { makeTemporaryPassword } from './files';
@@ -28,8 +28,7 @@ export function TemporaryPasswordField({
       autoCorrect={false}
       autoComplete="off"
       error={error}
-      hint={error ? undefined : 'At least 8 characters, not only digits. Give it to them privately.'}
-      right={<IconButton icon={RefreshCw} accessibilityLabel="Make a new random password" onPress={() => onChange(makeTemporaryPassword())} />}
+      hint={error ? undefined : 'At least 8 characters. Give it to them privately.'}
       inputStyle={{ fontVariant: ['tabular-nums'] }}
     />
   );

@@ -1,5 +1,5 @@
 import { Link, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ClipboardList, Download } from 'lucide-react-native';
+import { Download } from 'lucide-react-native';
 import * as React from 'react';
 import { View } from 'react-native';
 
@@ -10,11 +10,10 @@ import { Notice } from '@/components/ui/notice';
 import { PageHeader } from '@/components/ui/page-header';
 import { LoadingState } from '@/components/ui/states';
 import { Tabs, useTab, type TabItem } from '@/components/ui/tabs';
-import { Text } from '@/components/ui/text';
 import { AttendanceTab } from '@/components/teacher/attendance-tab';
-import { ExportDialog, ExportForm } from '@/components/teacher/export-form';
+import { ExportDialog } from '@/components/teacher/export-form';
 import { HistoryTab } from '@/components/teacher/history-tab';
-import { courseHref, courseMeta, isFinished, param, rollCallHref } from '@/components/teacher/labels';
+import { courseHref, courseMeta, isFinished, param } from '@/components/teacher/labels';
 import { CourseLoadError } from '@/components/teacher/load-error';
 import { LIVE_CHECK_MS, liveCheckDelay, rollCallRange } from '@/components/teacher/rules';
 import { StudentsTab } from '@/components/teacher/students-tab';
@@ -24,9 +23,7 @@ import { teacherApi } from '@/lib/api/teacher';
 
 const TABS: TabItem[] = [
   { key: 'attendance', label: 'Attendance' },
-  { key: 'students', label: 'Students' },
   { key: 'history', label: 'History' },
-  { key: 'reports', label: 'Reports' },
 ];
 
 export default function TeacherCourse() {
@@ -98,14 +95,7 @@ export default function TeacherCourse() {
         title={course.title}
         breadcrumb={breadcrumb}
         meta={courseMeta(course)}
-        actions={
-          <>
-            <Button label="Export" icon={Download} onPress={() => setExportOpen(true)} />
-            <Link href={rollCallHref(courseInfoId)} asChild>
-              <Button label="Roll call" icon={ClipboardList} />
-            </Link>
-          </>
-        }
+        actions={<Button label="Export" icon={Download} onPress={() => setExportOpen(true)} />}
       />
 
       <Tabs tabs={TABS} value={tab} label="Course sections" dense={isMobile} />
@@ -122,27 +112,18 @@ export default function TeacherCourse() {
       ) : null}
 
       {tab === 'attendance' ? (
-        <AttendanceTab course={course} minPercent={minPercent} onChanged={reloadQuietly} />
-      ) : tab === 'students' ? (
-        <StudentsTab
-          courseInfoId={courseInfoId}
-          students={data.students}
-          minPercent={minPercent}
-          newestClass={data.dates[0]?.date}
-          semesterActive={course.semester.is_active}
-        />
-      ) : tab === 'history' ? (
-        <HistoryTab courseInfoId={courseInfoId} dates={data.dates} range={rollCallRange(course.semester)} onChanged={reloadQuietly} />
+        <View className="gap-5">
+          <AttendanceTab course={course} minPercent={minPercent} onChanged={reloadQuietly} />
+          <StudentsTab
+            courseInfoId={courseInfoId}
+            students={data.students}
+            minPercent={minPercent}
+            newestClass={data.dates[0]?.date}
+            semesterActive={course.semester.is_active}
+          />
+        </View>
       ) : (
-        <Card title="Export attendance" className="gap-4">
-          <Text tone="muted">
-            Download the attendance of the whole course or of one class date. Files list every student with their
-            classes held, presents and percentage (below {minPercent}% is marked).
-          </Text>
-          <View style={{ maxWidth: 560 }}>
-            <ExportForm courseInfoId={courseInfoId} courseCode={course.code} dates={data.dates} />
-          </View>
-        </Card>
+        <HistoryTab courseInfoId={courseInfoId} dates={data.dates} range={rollCallRange(course.semester)} onChanged={reloadQuietly} />
       )}
 
       <ExportDialog

@@ -6,7 +6,6 @@ import { BackHandler, View, type TextInput } from 'react-native';
 import {
   confirmProblem,
   emailProblem,
-  FixedField,
   FormHeading,
   newPasswordProblem,
   PASSWORD_RULES,
@@ -32,9 +31,11 @@ import { authApi, type RegisterBody, type StudentRegisterBody, type TeacherRegis
 import { isApiError, type ApiError } from '@/lib/api/client';
 import { DEFAULT_APP_CONFIG } from '@/lib/api/config';
 import type { RegisterFacePhotos } from '@/lib/api/faces';
+import { DEFAULT_DEPARTMENT, HSTU_DEPARTMENTS } from '@/lib/departments';
 import { levelLabel, levelTermLabel } from '@/lib/format';
 
 type FieldName =
+  | 'department'
   | 'first_name'
   | 'last_name'
   | 'email'
@@ -49,6 +50,7 @@ type Values = Record<FieldName, string>;
 type Errors = Partial<Record<FieldName, string>>;
 
 const EMPTY: Values = {
+  department: DEFAULT_DEPARTMENT,
   first_name: '',
   last_name: '',
   email: '',
@@ -63,6 +65,7 @@ const EMPTY: Values = {
 const FOCUS_ORDER: FieldName[] = ['first_name', 'last_name', 'email', 'student_id', 'employee_id', 'password', 'confirm'];
 
 const SERVER_FIELDS: FieldName[] = [
+  'department',
   'first_name',
   'last_name',
   'email',
@@ -84,6 +87,7 @@ function roleFromParam(raw: string | string[] | undefined): SignUpRole | null {
 
 function validate(role: SignUpRole, values: Values): Errors {
   const errors: Errors = {};
+  if (!values.department) errors.department = 'Choose your department.';
   if (!values.first_name.trim()) errors.first_name = 'Enter your first name.';
   errors.email = emailProblem(values.email);
   if (role === 'STUDENT') {
@@ -108,6 +112,7 @@ function studentBodyFor(values: Values): StudentRegisterBody {
     password: values.password,
     first_name: values.first_name.trim(),
     last_name: values.last_name.trim(),
+    department: values.department || DEFAULT_DEPARTMENT,
     student_id: Number(values.student_id.trim()),
     current_level: values.current_level,
     current_semester: values.current_semester,
@@ -121,6 +126,7 @@ function teacherBodyFor(values: Values): TeacherRegisterBody {
     password: values.password,
     first_name: values.first_name.trim(),
     last_name: values.last_name.trim(),
+    department: values.department || DEFAULT_DEPARTMENT,
     employee_id: values.employee_id.trim(),
   };
 }
@@ -300,7 +306,20 @@ export default function RegisterScreen() {
 
           {role ? (
             <View className="gap-4">
-              <FixedField label="Department" value="Department of CSE" note="The portal is for the Department of CSE only." />
+              <Select
+                label="Department"
+                value={values.department}
+                options={(config.departments?.length ? config.departments : HSTU_DEPARTMENTS).map((dept) => ({
+                  label: `${dept.name} (${dept.short})`,
+                  value: dept.code,
+                  description: dept.faculty,
+                }))}
+                onChange={set('department')}
+                error={errors.department}
+                disabled={submitting}
+                searchable
+                searchPlaceholder="Search department or faculty…"
+              />
               <TextField
                 ref={ref('first_name')}
                 label="First name"

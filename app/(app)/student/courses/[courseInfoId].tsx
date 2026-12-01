@@ -96,6 +96,11 @@ export default function StudentCourse() {
 
   const course = data?.detail.course;
   const breadcrumb = [{ label: 'Courses', href: '/student/courses' as const }, { label: course?.code ?? 'Course' }];
+  const rows: DayRow[] = React.useMemo(
+    () => (data?.detail ? data.detail.days.map((day, index) => ({ ...day, how: howText(day, data.detail, index) })) : []),
+    [data]
+  );
+  const { page, setPage, pageSize, setPageSize, totalPages, pagedItems } = usePagination(rows, { pageSize: 15 });
 
   if (loading) {
     return (
@@ -144,7 +149,6 @@ export default function StudentCourse() {
   const state = catchUpState(course.semester.is_active, detail.left_at);
   const closedHint = state === 'finished' ? 'Semester finished' : 'You left this semester';
   const noClassesHint = noClassesText(state);
-  const rows: DayRow[] = detail.days.map((day, index) => ({ ...day, how: howText(day, detail, index) }));
   const meta = `${course.code} · ${course.teacher_name || 'No teacher yet'}\n${course.semester.label}`;
   const numbers: NumberItem[] = [
     {
@@ -170,8 +174,6 @@ export default function StudentCourse() {
     },
   ];
   const anyChanged = rows.some((row) => row.changed);
-
-  const { page, setPage, pageSize, setPageSize, totalPages, pagedItems } = usePagination(rows, { pageSize: 15 });
 
   const columns: Column<DayRow>[] = [
     { key: 'date', title: 'Date', flex: 1.4, render: (row) => <Text weight="medium">{formatDateWithWeekday(row.date)}</Text> },

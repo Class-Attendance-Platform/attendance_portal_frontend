@@ -1,3 +1,4 @@
+import { HSTU_DEPARTMENTS, type DepartmentInfo } from '../departments';
 import { api } from './client';
 import type { Ok } from './types';
 
@@ -12,12 +13,13 @@ export interface AppConfig extends Ok {
   download_url: string;
   levels: string[];
   terms: string[];
+  departments?: DepartmentInfo[];
 }
 
 export const DEFAULT_APP_CONFIG: AppConfig = {
   success: true,
   app_name: 'HSTU Attendance Portal',
-  faculty: 'Computer Science and Engineering',
+  faculty: 'Hajee Mohammad Danesh Science and Technology University',
   department: 'CSE',
   attendance_min_percent: 75,
   email_reset_enabled: false,
@@ -26,6 +28,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   download_url: 'https://github.com/Class-Attendance-Platform/attendance_portal_frontend/releases/latest',
   levels: ['First', 'Second', 'Third', 'Fourth'],
   terms: ['I', 'II'],
+  departments: HSTU_DEPARTMENTS,
 };
 
 export interface FacultiesResponse extends Ok {

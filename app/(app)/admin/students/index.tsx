@@ -1,13 +1,13 @@
-import { Link } from 'expo-router';
 import { Check, GraduationCap, Upload, UserPlus } from 'lucide-react-native';
 import * as React from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useAppConfig, useDebounced, useLoad } from '@/components/admin/hooks';
 import { levelOptions, termOptions } from '@/components/admin/options';
 import { AccountPill, accountWords, FilterBar, FilterItem, LoadBlock, ResponsiveList, rowWords, TwoLines } from '@/components/admin/parts';
 import { ResetPasswordDialog } from '@/components/admin/password';
 import { FacesDialog, StudentFormDialog, StudentManageDialog } from '@/components/admin/student-dialogs';
+import { chooseImportFile, StudentImportDialog, type ChosenImportFile } from '@/components/admin/student-import-dialog';
 import { Page } from '@/components/layout/Page';
 import {
   Button,
@@ -49,6 +49,7 @@ export default function AdminStudents() {
 
   const [selected, setSelected] = React.useState<AdminStudent | null>(null);
   const [form, setForm] = React.useState<{ open: boolean; student: AdminStudent | null }>({ open: false, student: null });
+  const [importFile, setImportFile] = React.useState<ChosenImportFile | null>(null);
   const [resetFor, setResetFor] = React.useState<AdminStudent | null>(null);
   const [facesFor, setFacesFor] = React.useState<AdminStudent | null>(null);
   const [restoring, setRestoring] = React.useState(false);
@@ -94,6 +95,15 @@ export default function AdminStudents() {
     } finally {
       setRestoring(false);
     }
+  }
+
+  async function pickImportFile() {
+    if (Platform.OS !== 'web') {
+      message.info('Use the web dashboard to upload a CSV or Excel file of students.');
+      return;
+    }
+    const chosen = await chooseImportFile();
+    if (chosen) setImportFile(chosen);
   }
 
   const columns: Column<AdminStudent>[] = [
@@ -143,9 +153,7 @@ export default function AdminStudents() {
         meta={meta}
         actions={
           <>
-            <Link href="/admin/students/import" asChild>
-              <Button label="Import" icon={Upload} />
-            </Link>
+            <Button label="Import" icon={Upload} onPress={() => void pickImportFile()} />
             <Button label="Add student" variant="primary" icon={UserPlus} onPress={() => setForm({ open: true, student: null })} />
           </>
         }
@@ -301,6 +309,7 @@ export default function AdminStudents() {
         onClose={() => setResetFor(null)}
       />
       <FacesDialog student={facesFor} onClose={() => setFacesFor(null)} onReset={(student) => replace({ ...student, face_registered: false })} />
+      <StudentImportDialog file={importFile} onClose={() => setImportFile(null)} onImported={() => void list.reload()} />
     </Page>
   );
 }

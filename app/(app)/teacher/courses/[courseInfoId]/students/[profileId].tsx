@@ -72,9 +72,11 @@ export default function TeacherCourseStudent() {
   const courseLabel = course.data?.code ?? 'Course';
   const breadcrumb = [
     { label: 'My courses', href: '/teacher' as Href },
-    { label: courseLabel, href: courseHref(courseInfoId, 'students') },
+    { label: courseLabel, href: courseHref(courseInfoId) },
     { label: detail.data?.student.name ?? 'Student' },
   ];
+  const days = React.useMemo(() => detail.data?.days ?? [], [detail.data]);
+  const { page, setPage, pageSize, setPageSize, totalPages, pagedItems } = usePagination(days, { pageSize: 15 });
 
   if (!detail.data) {
     const waiting = !detail.error || detail.loading || (detail.error.status === 404 && course.loading);
@@ -100,7 +102,7 @@ export default function TeacherCourseStudent() {
                     title: 'Student not found',
                     message: 'This student is not in this course.',
                     backLabel: 'Back to the students',
-                    backHref: courseHref(courseInfoId, 'students'),
+                    backHref: courseHref(courseInfoId),
                   }
             }
           />
@@ -109,7 +111,7 @@ export default function TeacherCourseStudent() {
     );
   }
 
-  const { student, days } = detail.data;
+  const { student } = detail.data;
   const low = student.percent !== null && student.percent < minPercent;
   const newestClass = days[0]?.date;
   const semesterActive = !!course.data?.semester.is_active;
@@ -117,8 +119,6 @@ export default function TeacherCourseStudent() {
   const left = shownLeftAt(student.left_at, newestClass, semesterActive);
   const name = student.name;
   const tile = isDesktop ? undefined : 'min-w-[90px] p-3';
-
-  const { page, setPage, pageSize, setPageSize, totalPages, pagedItems } = usePagination(days, { pageSize: 15 });
 
   const flip = (day: StudentDay) => (next: 'PRESENT' | 'ABSENT') => correction.change(day.date, profileId, next, name);
 

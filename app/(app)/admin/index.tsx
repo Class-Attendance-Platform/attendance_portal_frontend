@@ -14,8 +14,8 @@ import { formatDate, formatDateWithWeekday, formatPercent, plural } from '@/lib/
 type SemesterRow = Overview['semesters'][number];
 type SessionRow = Overview['recent_sessions'][number];
 
-const deliveryLabel = (row: SessionRow) =>
-  `${row.delivery === 'ONLINE' ? 'Online' : 'In class'}${row.mode === 'FACE' ? ' · face photo' : ''}`;
+const sessionMethodLabel = (row: SessionRow) =>
+  row.mode === 'FACE' ? 'Face photo' : row.mode === 'FINGERPRINT' ? 'Device' : 'Live session';
 
 export default function AdminOverview() {
   const router = useRouter();
@@ -59,7 +59,7 @@ export default function AdminOverview() {
   const sessionColumns: Column<SessionRow>[] = [
     { key: 'course', title: 'Course', flex: 2.4, render: (row) => <TwoLines main={row.course_code} sub={row.course_title} /> },
     { key: 'date', title: 'Date', width: 120, render: (row) => formatDate(row.date) },
-    { key: 'delivery', title: 'Where', flex: 1.2, render: deliveryLabel },
+    { key: 'delivery', title: 'Method', flex: 1.2, render: sessionMethodLabel },
     {
       key: 'present',
       title: 'Present',
@@ -75,7 +75,7 @@ export default function AdminOverview() {
 
   return (
     <Page>
-      <PageHeader title="Overview" meta={`Department of CSE · ${formatDateWithWeekday(todayISO())}`} />
+      <PageHeader title="Overview" meta={`HSTU · ${formatDateWithWeekday(todayISO())}`} />
       <LoadBlock state={overview} loadingLabel="Loading the overview…">
         {(data) => (
           <>
@@ -157,13 +157,13 @@ export default function AdminOverview() {
                     onRowPress={(row) => router.push(`/admin/attendance/${row.course_info_id}` as Href)}
                     rowLabel={(row) =>
                       rowWords(
-                        `${row.course_code} ${row.course_title} on ${formatDate(row.date)}, ${deliveryLabel(row)}: ${row.present} of ${row.total} present`,
+                        `${row.course_code} ${row.course_title} on ${formatDate(row.date)}, ${sessionMethodLabel(row)}: ${row.present} of ${row.total} present`,
                         'Open the course'
                       )
                     }
                     phoneRow={(row) => ({
                       title: `${row.course_code} · ${row.course_title}`,
-                      subtitle: `${formatDate(row.date)} · ${deliveryLabel(row)}`,
+                      subtitle: `${formatDate(row.date)} · ${sessionMethodLabel(row)}`,
                       right: (
                         <Text tabular weight="semibold">
                           {row.present} / {row.total}

@@ -14,7 +14,7 @@ import { Pill } from '@/components/ui/pill';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { ErrorState, LoadingState } from '@/components/ui/states';
 import { Text } from '@/components/ui/text';
-import { courseHref, deliveryLabel, param } from '@/components/teacher/labels';
+import { courseHref, param } from '@/components/teacher/labels';
 import { CODE_EXPIRED_TEXT } from '@/components/teacher/live-panel';
 import { projectorLayout } from '@/components/teacher/live-rules';
 import { leaveFullScreen, useKeepScreenOn } from '@/components/teacher/live-screen';
@@ -149,7 +149,7 @@ export default function TeacherLiveScreen() {
         </View>
         <View className={wide ? 'gap-4' : 'items-center gap-3'} style={wide ? { width: infoWidth } : undefined} onLayout={onInfoLayout}>
           <Text tone="muted" align={wide ? 'left' : 'center'} style={{ fontSize: small ? 17 : 22, lineHeight: small ? 24 : 30 }}>
-            {live.lists.delivery === 'ONLINE' ? 'Type this code in the app' : 'Scan the QR code, or type this code'}
+            Scan the QR code, or type this code
           </Text>
           <Text
             weight="bold"
@@ -196,7 +196,7 @@ export default function TeacherLiveScreen() {
             <Text variant="title" numberOfLines={2}>
               {title}
             </Text>
-            {live.lists && !live.end ? <Pill label={`Live · ${deliveryLabel(live.lists.delivery)}`} tone="primary" dot /> : null}
+            {live.lists && !live.end ? <Pill label="Live" tone="primary" dot /> : null}
           </View>
           {course ? (
             <Text tone="muted" numberOfLines={1}>

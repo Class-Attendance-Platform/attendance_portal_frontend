@@ -39,6 +39,8 @@ export interface User {
   last_name: string;
   email: string;
   role: Role;
+  faculty?: string;
+  department?: string;
   is_verified: boolean;
   date_joined: ISODateTime;
   student_profile: StudentProfileRef | null;

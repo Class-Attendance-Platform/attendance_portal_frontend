@@ -8,6 +8,7 @@ import { Dialog } from './dialog';
 import { controlBoxClass, describedBy, FieldFrame } from './field';
 import { Icon } from './icon';
 import { radioKeys } from './keys';
+import { SearchField } from './search-field';
 import { Text } from './text';
 
 export type SelectOption<T extends string | number> = {
@@ -28,6 +29,8 @@ export type SelectProps<T extends string | number> = {
   error?: string | null;
   required?: boolean;
   disabled?: boolean;
+  searchable?: boolean;
+  searchPlaceholder?: string;
   className?: string;
 };
 
@@ -42,15 +45,30 @@ export function Select<T extends string | number>({
   error,
   required,
   disabled,
+  searchable,
+  searchPlaceholder = 'Search…',
   className,
 }: SelectProps<T>) {
   const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState('');
   const messageId = React.useId();
   const selected = options.find((option) => option.value === value);
   const optionRefs = React.useRef<(View | null)[]>([]);
+  const needle = searchable ? query.trim().toLowerCase() : '';
+  const visible = needle
+    ? options.filter(
+        (option) =>
+          option.label.toLowerCase().includes(needle) ||
+          (option.description && option.description.toLowerCase().includes(needle))
+      )
+    : options;
+  const close = () => {
+    setOpen(false);
+    setQuery('');
+  };
   const choose = (option: SelectOption<T>) => {
     onChange(option.value);
-    setOpen(false);
+    close();
   };
 
   return (
@@ -83,53 +101,64 @@ export function Select<T extends string | number>({
 
       <Dialog
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         title={label}
-        size="sm"
-        actions={<Button label="Cancel" onPress={() => setOpen(false)} />}
+        size={searchable ? 'md' : 'sm'}
+        actions={<Button label="Cancel" onPress={close} />}
       >
+        {searchable ? (
+          <View className="pb-3">
+            <SearchField label={`Search ${label}`} placeholder={searchPlaceholder} value={query} onChangeText={setQuery} />
+          </View>
+        ) : null}
         <View role="radiogroup" accessibilityLabel={label} className="-mx-2">
-          {options.map((option, index) => {
-            const isSelected = option.value === value;
-            const off = !!option.disabled;
-            return (
-              <Pressable
-                key={String(option.value)}
-                ref={(node) => {
-                  optionRefs.current[index] = node;
-                }}
-                role="radio"
-                accessibilityState={{ selected: isSelected, checked: isSelected, disabled: off }}
-                aria-checked={isSelected}
-                aria-disabled={off}
-                accessibilityLabel={option.description ? `${option.label}, ${option.description}` : option.label}
-                onPress={() => !off && choose(option)}
-                {...radioKeys({
-                  index,
-                  count: options.length,
-                  onPick: () => !off && choose(option),
-                  onMove: (next) => optionRefs.current[next]?.focus(),
-                })}
-                className={cn(
-                  'min-h-[48px] flex-row items-center gap-3 rounded-control px-3 py-2',
-                  isSelected ? 'bg-primary-soft' : off ? '' : 'active:bg-bg web:hover:bg-bg',
-                  FOCUS_RING
-                )}
-              >
-                <View className="flex-1 gap-0.5">
-                  <Text weight={isSelected ? 'semibold' : 'regular'} tone={isSelected ? 'primary' : off ? 'muted' : 'default'}>
-                    {option.label}
-                  </Text>
-                  {option.description ? (
-                    <Text variant="small" tone="muted">
-                      {option.description}
+          {visible.length === 0 ? (
+            <Text tone="muted" className="px-3 py-4">
+              No matches found.
+            </Text>
+          ) : (
+            visible.map((option, index) => {
+              const isSelected = option.value === value;
+              const off = !!option.disabled;
+              return (
+                <Pressable
+                  key={String(option.value)}
+                  ref={(node) => {
+                    optionRefs.current[index] = node;
+                  }}
+                  role="radio"
+                  accessibilityState={{ selected: isSelected, checked: isSelected, disabled: off }}
+                  aria-checked={isSelected}
+                  aria-disabled={off}
+                  accessibilityLabel={option.description ? `${option.label}, ${option.description}` : option.label}
+                  onPress={() => !off && choose(option)}
+                  {...radioKeys({
+                    index,
+                    count: visible.length,
+                    onPick: () => !off && choose(option),
+                    onMove: (next) => optionRefs.current[next]?.focus(),
+                  })}
+                  className={cn(
+                    'min-h-[48px] flex-row items-center gap-3 rounded-control px-3 py-2',
+                    isSelected ? 'bg-primary-soft' : off ? '' : 'active:bg-bg web:hover:bg-bg',
+                    FOCUS_RING
+                  )}
+                >
+                  <View className="flex-1 gap-0.5">
+                    <Text weight={isSelected ? 'semibold' : 'regular'} tone={isSelected ? 'primary' : off ? 'muted' : 'default'}>
+                      {option.label}
                     </Text>
-                  ) : null}
-                </View>
-                {isSelected ? <Icon as={Check} size={18} color="primary" /> : null}
-              </Pressable>
-            );
-          })}
+                    {option.description ? (
+                      <Text variant="small" tone="muted">
+                        {option.description}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {isSelected ? <Icon as={Check} size={18} color="primary" /> : null}
+                </Pressable>
+              );
+            })
+          )}
         </View>
       </Dialog>
     </FieldFrame>

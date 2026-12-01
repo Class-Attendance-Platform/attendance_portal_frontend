@@ -21,7 +21,7 @@ export const isFinished = (course: TeacherCourse) => !course.semester.is_active;
 
 export { enrolledOn } from './rules';
 
-export type CourseTab = 'attendance' | 'students' | 'history' | 'reports';
+export type CourseTab = 'attendance' | 'history';
 
 export const courseHref = (courseInfoId: UUID, tab?: CourseTab, extra?: Record<string, string>): Href => {
   const query = new URLSearchParams();

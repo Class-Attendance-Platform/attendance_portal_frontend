@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 import { UpdateNotice } from '@/components/auth/AppUpdate';
 import { ChangePasswordCard } from '@/components/auth/ChangePasswordCard';
-import { FaceStatusCard } from '@/components/auth/FaceStatusCard';
 import { ProfileCard } from '@/components/auth/ProfileCard';
 import { Page } from '@/components/layout/Page';
 import { Button } from '@/components/ui/button';
@@ -47,7 +46,6 @@ export default function AccountScreen() {
       <View className={cn(twoColumns ? 'flex-row items-start gap-5' : isDesktop ? 'gap-5' : 'gap-4')}>
         <View className={column}>
           <ProfileCard user={user} />
-          {user.role === 'STUDENT' ? <FaceStatusCard /> : null}
         </View>
 
         <View className={column}>
