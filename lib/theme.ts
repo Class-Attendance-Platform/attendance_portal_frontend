@@ -35,6 +35,9 @@ export const colors = {
   btnSecondaryText: cssVar('btn-secondary-text'),
   btnQuietText: cssVar('btn-quiet-text'),
   btnDangerText: cssVar('btn-danger-text'),
+  fontMain: cssVar('font-main'),
+  fontMuted: cssVar('font-muted'),
+  fontAccent: cssVar('font-accent'),
 } as const;
 
 export type ColorToken = keyof typeof colors;

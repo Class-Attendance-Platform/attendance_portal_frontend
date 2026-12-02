@@ -27,9 +27,9 @@ export type TextTone =
   | 'inverse';
 
 const TONES: Record<TextTone, ColorToken> = {
-  default: 'text',
-  muted: 'muted',
-  primary: 'primary',
+  default: 'fontMain',
+  muted: 'fontMuted',
+  primary: 'fontAccent',
   present: 'present',
   absent: 'absent',
   warn: 'warn',
