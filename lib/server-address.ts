@@ -25,10 +25,27 @@ function desktopBridge(): DesktopBridge | undefined {
   return typeof window !== 'undefined' ? window.desktop : undefined;
 }
 
+function resolveLocalhostForBrowser(address: string): string {
+  if (typeof window === 'undefined') return address;
+  const pageHost = window.location?.hostname;
+  if (!pageHost || pageHost === 'localhost' || pageHost === '127.0.0.1' || pageHost === '::1') return address;
+  try {
+    const parsed = new URL(address);
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+      parsed.hostname = pageHost;
+      return trimTrailingSlashes(parsed.toString());
+    }
+  } catch {
+  }
+  return address;
+}
+
 export function builtInServerAddress(): string {
   const fromDesktop = desktopBridge()?.defaultApiBase?.trim();
   if (fromDesktop) return trimTrailingSlashes(fromDesktop);
-  if (process.env.EXPO_PUBLIC_API_URL !== undefined) return trimTrailingSlashes(process.env.EXPO_PUBLIC_API_URL);
+  if (process.env.EXPO_PUBLIC_API_URL !== undefined) {
+    return resolveLocalhostForBrowser(trimTrailingSlashes(process.env.EXPO_PUBLIC_API_URL));
+  }
   return typeof window !== 'undefined' ? '' : `http://127.0.0.1:${process.env.EXPO_PUBLIC_API_PORT || '8000'}`;
 }
 

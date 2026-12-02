@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
-import { Maximize, Plus, WifiOff } from 'lucide-react-native';
+import { Check, Copy, Maximize, Plus, WifiOff } from 'lucide-react-native';
 import * as React from 'react';
-import { View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,34 @@ import type { LiveSessionState } from './use-live-session';
 
 const SHORT_LIST = 8;
 
+async function copyText(text: string): Promise<'copied' | 'shared'> {
+  if (Platform.OS === 'web') {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return 'copied';
+      } catch {
+        // Fall through to execCommand fallback (e.g. non-HTTPS origin)
+      }
+    }
+    if (typeof document !== 'undefined') {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(area);
+      if (ok) return 'copied';
+    }
+    throw new Error('Clipboard unavailable');
+  }
+  await Share.share({ message: text, url: text });
+  return 'shared';
+}
+
 const errorText = (caught: unknown, fallback: string) => (isApiError(caught) ? caught.message : fallback);
 
 const isTooLong = (caught: unknown) => isApiError(caught) && caught.code === SESSION_ERRORS.tooLong;
@@ -45,6 +73,14 @@ export function LivePanel({ session, courseInfoId, live }: LivePanelProps) {
   const { isDesktop } = useBreakpoint();
   const [busy, setBusy] = React.useState<'extend' | 'stop' | 'cancel' | null>(null);
   const [maxed, setMaxed] = React.useState(false);
+  const [copied, setCopied] = React.useState(false);
+  const copiedTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    };
+  }, []);
 
   const total = live.lists?.total ?? 0;
   const checkedIn = live.lists?.checked_in.length ?? 0;
@@ -94,6 +130,21 @@ export function LivePanel({ session, courseInfoId, live }: LivePanelProps) {
       message.error(errorText(caught, 'Could not cancel the session.'));
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function copyLink() {
+    if (!code) return;
+    try {
+      const result = await copyText(code.check_in_url);
+      if (result === 'copied') {
+        setCopied(true);
+        if (copiedTimer.current) clearTimeout(copiedTimer.current);
+        copiedTimer.current = setTimeout(() => setCopied(false), 2000);
+        message.success('Check-in link copied.');
+      }
+    } catch {
+      message.error('Could not copy the link.');
     }
   }
 
@@ -202,6 +253,12 @@ export function LivePanel({ session, courseInfoId, live }: LivePanelProps) {
           <Link href={liveHref(session.id, courseInfoId)} asChild>
             <Button label="Full screen" icon={Maximize} disabled={ended} onPress={enterFullScreen} />
           </Link>
+          <Button
+            label={copied ? 'Copied' : 'Copy link'}
+            icon={copied ? Check : Copy}
+            onPress={copyLink}
+            disabled={ended || !code}
+          />
         </View>
         <View className="flex-row flex-wrap gap-2">
           <Button
