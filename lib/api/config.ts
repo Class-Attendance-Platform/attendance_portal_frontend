@@ -16,12 +16,21 @@ export interface AppConfig extends Ok {
   departments?: DepartmentInfo[];
 }
 
+const FALLBACK_ATTENDANCE_MIN_PERCENT = 75;
+
+function parseAttendanceMinPercent(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === '') return FALLBACK_ATTENDANCE_MIN_PERCENT;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return FALLBACK_ATTENDANCE_MIN_PERCENT;
+  return Math.max(0, Math.min(100, Math.round(parsed)));
+}
+
 export const DEFAULT_APP_CONFIG: AppConfig = {
   success: true,
   app_name: 'HSTU Attendance Portal',
   faculty: 'Hajee Mohammad Danesh Science and Technology University',
   department: 'CSE',
-  attendance_min_percent: 75,
+  attendance_min_percent: parseAttendanceMinPercent(process.env.EXPO_PUBLIC_ATTENDANCE_MIN_PERCENT),
   email_reset_enabled: false,
   min_app_version: '1.0.0',
   latest_app_version: '1.0.0',
