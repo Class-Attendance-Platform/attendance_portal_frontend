@@ -2,11 +2,17 @@ import { Platform } from 'react-native';
 
 export const SERVER_ADDRESS_KEY = 'portal_api_base';
 
+export type DesktopLoginCredentials = {
+  email: string;
+  password: string;
+};
+
 export type DesktopBridge = {
   defaultApiBase: string;
   onOpenServerSettings: (callback: () => void) => () => void;
   onGoBack?: (callback: () => void) => () => void;
   onGoToLogin?: (callback: () => void) => () => void;
+  onFillLogin?: (callback: (credentials: DesktopLoginCredentials) => void) => () => void;
 };
 
 declare global {

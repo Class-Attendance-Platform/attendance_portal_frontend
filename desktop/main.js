@@ -4,6 +4,7 @@ const path = require('node:path');
 
 const WEB_BUILD = path.join(__dirname, '..', 'web-build');
 const APP_ICON = path.join(__dirname, '..', 'assets', 'images', 'icon.png');
+const LOGINS_FILE = path.join(__dirname, '..', '..', 'logins.txt');
 const APP_TITLE = 'HSTU Attendance Portal';
 const APP_ORIGIN = 'app://local';
 const DEFAULT_API_BASE = process.env.PORTAL_API_URL || 'http://localhost:8000';
@@ -101,6 +102,52 @@ function goToLogin() {
   win.webContents.send('go-to-login');
 }
 
+function readLoginCredentials(role) {
+  const raw = readFileOrNull(LOGINS_FILE);
+  if (!raw) return null;
+  const lines = raw
+    .toString('utf8')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  let password = '';
+  const byRole = {};
+  const positional = [];
+
+  for (const line of lines) {
+    const match = line.match(/^(pass(?:word)?|admin|teacher|student)\s*:\s*(.+)$/i);
+    if (match) {
+      const key = match[1].toLowerCase();
+      const value = match[2].trim();
+      if (key === 'pass' || key === 'password') password = value;
+      else byRole[key] = value;
+    } else {
+      positional.push(line);
+    }
+  }
+
+  const emails = {
+    admin: byRole.admin ?? positional[0] ?? '',
+    teacher: byRole.teacher ?? positional[1] ?? '',
+    student: byRole.student ?? positional[2] ?? '',
+  };
+
+  const email = emails[role];
+  if (!email) return null;
+  return { email, password };
+}
+
+function fillLogin(role) {
+  const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+  if (!win) return;
+  const credentials = readLoginCredentials(role);
+  if (!credentials) return;
+  if (win.isMinimized()) win.restore();
+  win.focus();
+  win.webContents.send('fill-login', credentials);
+}
+
 function buildMenu() {
   const isMac = process.platform === 'darwin';
   return Menu.buildFromTemplate([
@@ -133,6 +180,14 @@ function buildMenu() {
         { role: 'minimize' },
         { role: 'zoom' },
         ...(isMac ? [{ type: 'separator' }, { role: 'front' }] : [{ role: 'close' }]),
+      ],
+    },
+    {
+      label: 'Logins',
+      submenu: [
+        { label: 'Admin', click: () => fillLogin('admin') },
+        { label: 'Student', click: () => fillLogin('student') },
+        { label: 'Teacher', click: () => fillLogin('teacher') },
       ],
     },
   ]);

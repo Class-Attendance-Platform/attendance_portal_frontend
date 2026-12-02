@@ -40,7 +40,7 @@
     --color-sidebar-btn-active-bg: var(--color-primary-soft);
     --color-sidebar-btn-active-text: var(--color-primary);
 
-    /* buttons (standalone RGB values — independent of text & base palette) */
+    /* buttons  */
     --color-btn-primary-bg: 10 107 59;
     --color-btn-primary-hover: 8 85 47;
     --color-btn-primary-text: 255 255 255;
@@ -57,7 +57,7 @@
     --color-card-bg: var(--color-surface);
     --color-card-border: var(--color-border);
 
-    /* text (standalone RGB values — independent of buttons & base palette) */
+    /* text  */
     --color-font-main: 23 32 26;
     --color-font-muted: 82 94 85;
     --color-font-accent: 10 107 59;

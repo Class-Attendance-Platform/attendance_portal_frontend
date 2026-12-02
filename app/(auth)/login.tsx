@@ -47,6 +47,16 @@ export default function LoginScreen() {
   const [submitting, setSubmitting] = React.useState(false);
   const passwordRef = React.useRef<TextInput>(null);
 
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    return window.desktop?.onFillLogin?.(({ email: nextEmail, password: nextPassword }) => {
+      setEmail(nextEmail);
+      setPassword(nextPassword);
+      setErrors({});
+      setProblem(null);
+    });
+  }, []);
+
   if (isLoading) return <LoadingState fullScreen />;
   if (user) return <Redirect href={(redirect ?? homeFor(user.role)) as Href} />;
 
