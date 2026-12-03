@@ -21,7 +21,7 @@ import {
 } from '@/components/ui';
 import { ADMIN_ERRORS, adminApi, type PendingUser } from '@/lib/api';
 import { toApiError } from '@/lib/api/client';
-import { EMPTY, formatDate, fullName, levelTermLabel, plural, roleLabel } from '@/lib/format';
+import { EMPTY, formatDateTime, fullName, levelSemesterLabel, plural, roleLabel } from '@/lib/format';
 import { colors } from '@/lib/theme';
 
 const idLabel = (user: PendingUser) =>
@@ -154,11 +154,11 @@ export default function AdminApprovals() {
     },
     {
       key: 'level',
-      title: 'Level and term',
+      title: 'Level and semester',
       flex: 1.3,
-      render: (row) => (row.role === 'STUDENT' ? levelTermLabel(row.current_level, row.current_semester) : EMPTY),
+      render: (row) => (row.role === 'STUDENT' ? levelSemesterLabel(row.current_level, row.current_semester) : EMPTY),
     },
-    { key: 'joined', title: 'Signed up', width: 112, render: (row) => formatDate(row.date_joined) },
+    { key: 'joined', title: 'Signed up', width: 168, render: (row) => formatDateTime(row.date_joined) },
     { key: 'actions', title: '', width: 228, align: 'right', render: actions },
   ];
 
@@ -169,7 +169,7 @@ export default function AdminApprovals() {
         meta={
           list.data
             ? list.data.length
-              ? `${plural(list.data.length, 'sign-up')} waiting for approval, oldest first`
+              ? `${plural(list.data.length, 'sign-up')} waiting for approval, newest first`
               : 'Nothing is waiting'
             : 'Sign-ups waiting for approval'
         }
@@ -299,8 +299,8 @@ export default function AdminApprovals() {
                         {row.email}
                       </Text>
                       <Text variant="small" tone="muted">
-                        {row.role === 'STUDENT' ? `${levelTermLabel(row.current_level, row.current_semester)} · ` : ''}
-                        Signed up {formatDate(row.date_joined)}
+                        {row.role === 'STUDENT' ? `${levelSemesterLabel(row.current_level, row.current_semester)} · ` : ''}
+                        Signed up {formatDateTime(row.date_joined)}
                       </Text>
                       <View className="mt-1">{actions(row)}</View>
                     </>

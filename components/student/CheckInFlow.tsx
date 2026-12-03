@@ -396,7 +396,7 @@ export function CheckInFlow({ sessionId, code: linkCode, oldLink }: CheckInFlowP
           onSubmitEditing={() => sendCode()}
           autoFocus={Platform.OS === 'web' && isDesktop && !linkCode}
           error={codeError}
-          hint="Your teacher shows this code during the session. It changes every 30 seconds."
+          hint="Your teacher shows this code during the session. It changes every 5 minutes."
           inputStyle={{ fontSize: 28, lineHeight: 36, letterSpacing: 8, fontVariant: ['tabular-nums'], minWidth: 0 }}
           className="mt-1"
         />

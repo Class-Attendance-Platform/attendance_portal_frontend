@@ -27,12 +27,12 @@ import { TextField } from '@/components/ui/text-field';
 import { TextLink } from '@/components/ui/text-link';
 import { useAuth } from '@/hooks/AuthContext';
 import { useAppConfig } from '@/hooks/useAppConfig';
-import { authApi, type RegisterBody, type StudentRegisterBody, type TeacherRegisterBody } from '@/lib/api/auth';
+import { authApi, type RegisterBody, type RegisterResponse, type StudentRegisterBody, type TeacherRegisterBody } from '@/lib/api/auth';
 import { isApiError, type ApiError } from '@/lib/api/client';
 import { DEFAULT_APP_CONFIG } from '@/lib/api/config';
 import type { RegisterFacePhotos } from '@/lib/api/faces';
 import { DEFAULT_DEPARTMENT, HSTU_DEPARTMENTS } from '@/lib/departments';
-import { levelLabel, levelTermLabel } from '@/lib/format';
+import { levelLabel, levelSemesterLabel } from '@/lib/format';
 
 type FieldName =
   | 'department'
@@ -96,7 +96,7 @@ function validate(role: SignUpRole, values: Values): Errors {
     else if (!/^\d+$/.test(id)) errors.student_id = 'Use digits only, like 2302001.';
     else if (Number(id) < 1 || Number(id) > MAX_STUDENT_ID) errors.student_id = 'Enter your real student ID, like 2302001.';
     if (!values.current_level) errors.current_level = 'Choose your level.';
-    if (!values.current_semester) errors.current_semester = 'Choose your term.';
+    if (!values.current_semester) errors.current_semester = 'Choose your semester.';
   } else if (!values.employee_id.trim()) {
     errors.employee_id = 'Enter your employee ID.';
   }
@@ -149,7 +149,7 @@ export default function RegisterScreen() {
   const [submitting, setSubmitting] = React.useState(false);
   const config = useAppConfig();
   const lists =
-    config.levels?.length && config.terms?.length ? config : { levels: DEFAULT_APP_CONFIG.levels, terms: DEFAULT_APP_CONFIG.terms };
+    config.levels?.length && config.semesters?.length ? config : { levels: DEFAULT_APP_CONFIG.levels, semesters: DEFAULT_APP_CONFIG.semesters };
   const refs = React.useRef<Partial<Record<FieldName, TextInput | null>>>({});
 
   React.useEffect(() => {
@@ -199,6 +199,15 @@ export default function RegisterScreen() {
     requestAnimationFrame(() => focusFirstError(fromServer));
   }
 
+  function finishSignUp(res: RegisterResponse, successText: string) {
+    if (res.status === 'pending') {
+      router.replace(authHref('/pending', redirect, { email: values.email.trim().toLowerCase(), created: '1' }));
+      return;
+    }
+    message.success(successText);
+    adoptSession(res);
+  }
+
   async function submit() {
     if (!role || submitting) return;
     const found = validate(role, values);
@@ -216,8 +225,7 @@ export default function RegisterScreen() {
         setStep('face');
       } else {
         const res = await authApi.register(teacherBodyFor(values));
-        message.success('Account created.');
-        adoptSession(res);
+        finishSignUp(res, 'Account created.');
       }
     } catch (error) {
       setSubmitting(false);
@@ -232,8 +240,7 @@ export default function RegisterScreen() {
   async function submitStudentWithFace(photos: RegisterFacePhotos) {
     try {
       const res = await authApi.registerStudent(studentBodyFor(values), photos);
-      message.success('Account created and face registered.');
-      adoptSession(res);
+      finishSignUp(res, 'Account created and face registered.');
     } catch (error) {
       if (isApiError(error) && SERVER_FIELDS.some((name) => Boolean(error.field(name)))) {
         applyServerError(error);
@@ -259,7 +266,7 @@ export default function RegisterScreen() {
             <View className="gap-0.5 rounded-control border border-border bg-bg px-3 py-2.5">
               <Text weight="semibold">{fullNameText}</Text>
               <Text variant="small" tone="muted">
-                {`${values.email.trim().toLowerCase()} · Student ID ${values.student_id.trim()} · ${levelTermLabel(values.current_level, values.current_semester)}`}
+                {`${values.email.trim().toLowerCase()} · Student ID ${values.student_id.trim()} · ${levelSemesterLabel(values.current_level, values.current_semester)}`}
               </Text>
             </View>
           </Card>
@@ -396,9 +403,9 @@ export default function RegisterScreen() {
                     />
                     <Select
                       className="flex-1"
-                      label="Term"
+                      label="Semester"
                       value={values.current_semester || null}
-                      options={lists.terms.map((term) => ({ label: `Term ${term}`, value: term }))}
+                      options={lists.semesters.map((semester) => ({ label: `Semester ${semester}`, value: semester }))}
                       onChange={set('current_semester')}
                       error={errors.current_semester}
                       disabled={submitting}

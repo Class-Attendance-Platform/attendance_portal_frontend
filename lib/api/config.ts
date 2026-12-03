@@ -12,7 +12,7 @@ export interface AppConfig extends Ok {
   latest_app_version: string;
   download_url: string;
   levels: string[];
-  terms: string[];
+  semesters: string[];
   departments?: DepartmentInfo[];
 }
 
@@ -36,7 +36,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   latest_app_version: '1.0.0',
   download_url: 'https://github.com/Class-Attendance-Platform/attendance_portal_frontend/releases/latest',
   levels: ['First', 'Second', 'Third', 'Fourth'],
-  terms: ['I', 'II'],
+  semesters: ['I', 'II'],
   departments: HSTU_DEPARTMENTS,
 };
 
@@ -56,7 +56,17 @@ export interface CreditsResponse extends Ok {
 let appConfigRequest: Promise<AppConfig> | null = null;
 
 export const configApi = {
-  app: () => api.get<AppConfig>('/api/config/app/', undefined, { skipAuth: true }),
+  app: async (): Promise<AppConfig> => {
+    // Servers not yet updated send this list as `terms`, so accept both names.
+    const { terms, ...value } = await api.get<AppConfig & { terms?: string[] }>('/api/config/app/', undefined, {
+      skipAuth: true,
+    });
+    return {
+      ...DEFAULT_APP_CONFIG,
+      ...value,
+      semesters: value.semesters ?? terms ?? DEFAULT_APP_CONFIG.semesters,
+    };
+  },
 
   appCached: (): Promise<AppConfig> => {
     if (!appConfigRequest) {

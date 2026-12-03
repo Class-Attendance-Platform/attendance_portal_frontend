@@ -1,12 +1,12 @@
 import type { SelectOption } from '@/components/ui';
-import type { AppConfig, Level, Term } from '@/lib/api';
+import type { AppConfig, Level, SemesterNumber } from '@/lib/api';
 import { formatCredits, levelLabel, levelNumber } from '@/lib/format';
 
 export const levelOptions = (config: AppConfig): SelectOption<Level>[] =>
   config.levels.map((level) => ({ label: levelLabel(level), value: level }));
 
-export const termOptions = (config: AppConfig): SelectOption<Term>[] =>
-  config.terms.map((term) => ({ label: `Term ${term}`, value: term }));
+export const semesterNumberOptions = (config: AppConfig): SelectOption<SemesterNumber>[] =>
+  config.semesters.map((semester) => ({ label: `Semester ${semester}`, value: semester }));
 
 export const DEFAULT_CREDITS = ['CREDIT_0_75', 'CREDIT_1_00', 'CREDIT_1_50', 'CREDIT_2_00', 'CREDIT_3_00'];
 
@@ -25,20 +25,20 @@ export function currentSession(today = new Date()): string {
   return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
 }
 
-export function nextLevelTerm(
+export function nextLevelSemester(
   config: AppConfig,
   level: Level,
-  term: Term,
+  semester: SemesterNumber,
   session: string
-): { level: Level; term: Term; session: string } | null {
-  const termIndex = config.terms.indexOf(term);
-  if (termIndex >= 0 && termIndex < config.terms.length - 1) {
-    return { level, term: config.terms[termIndex + 1], session };
+): { level: Level; semester: SemesterNumber; session: string } | null {
+  const semesterIndex = config.semesters.indexOf(semester);
+  if (semesterIndex >= 0 && semesterIndex < config.semesters.length - 1) {
+    return { level, semester: config.semesters[semesterIndex + 1], session };
   }
   const levelIndex = config.levels.indexOf(level);
   const index = levelIndex >= 0 ? levelIndex : (levelNumber(level) ?? 0) - 1;
   if (index < 0 || index >= config.levels.length - 1) return null;
-  return { level: config.levels[index + 1], term: config.terms[0] ?? 'I', session: nextSession(session) };
+  return { level: config.levels[index + 1], semester: config.semesters[0] ?? 'I', session: nextSession(session) };
 }
 
 export function cleanSession(value: string): string {

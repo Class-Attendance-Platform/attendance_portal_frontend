@@ -14,11 +14,11 @@ import {
   type UpdateStudentBody,
 } from '@/lib/api';
 import { toApiError } from '@/lib/api/client';
-import { formatDate, formatDateTime, fullName, levelTermLabel } from '@/lib/format';
+import { formatDate, formatDateTime, fullName, levelSemesterLabel } from '@/lib/format';
 import { colors } from '@/lib/theme';
 import { makeTemporaryPassword } from './files';
 import { useAppConfig } from './hooks';
-import { levelOptions, termOptions } from './options';
+import { levelOptions, semesterNumberOptions } from './options';
 import { AccountPill, DetailRows, fieldError, FormError } from './parts';
 import { PasswordHandover, TemporaryPasswordField } from './password';
 
@@ -102,7 +102,7 @@ export function StudentFormDialog({
     if (!form.email.trim()) problems.email = 'Enter the email address.';
     if (!/^\d+$/.test(form.student_id.trim())) problems.student_id = 'Enter the student ID (digits only).';
     if (!form.current_level) problems.current_level = 'Choose the level.';
-    if (!form.current_semester) problems.current_semester = 'Choose the term.';
+    if (!form.current_semester) problems.current_semester = 'Choose the semester.';
     if (!editing && !form.password.trim()) problems.password = 'Enter a temporary password.';
     setMissing(problems);
     return Object.keys(problems).length === 0;
@@ -231,10 +231,10 @@ export function StudentFormDialog({
             </FieldCell>
             <FieldCell>
               <Select
-                label="Term"
+                label="Semester"
                 required
                 value={form.current_semester || null}
-                options={termOptions(config)}
+                options={semesterNumberOptions(config)}
                 onChange={set('current_semester')}
                 error={err('current_semester')}
               />
@@ -282,7 +282,7 @@ export function StudentManageDialog({
         <DetailRows
           rows={[
             { label: 'Email', value: student.email },
-            { label: 'Level and term', value: levelTermLabel(student.current_level, student.current_semester) },
+            { label: 'Level and semester', value: levelSemesterLabel(student.current_level, student.current_semester) },
             { label: 'Semester', value: student.semester?.label ?? 'Not in an active semester' },
             {
               label: 'Face',

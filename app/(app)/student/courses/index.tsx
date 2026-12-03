@@ -114,7 +114,7 @@ export default function StudentCourses() {
     );
   } else {
     const profile = user?.student_profile;
-    const prefer = profile ? { level: profile.current_level, term: profile.current_semester } : null;
+    const prefer = profile ? { level: profile.current_level, semester: profile.current_semester } : null;
     body = (
       <>
         {data.semesters.some(isCurrentSemester) ? null : (

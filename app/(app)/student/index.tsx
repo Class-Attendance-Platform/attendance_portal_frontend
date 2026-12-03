@@ -22,7 +22,7 @@ import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { configApi } from '@/lib/api/config';
 import { facesApi, onFaceChange } from '@/lib/api/faces';
 import { studentApi, type StudentSemester } from '@/lib/api/student';
-import { firstName, formatPercent, levelTermLabel, plural } from '@/lib/format';
+import { firstName, formatPercent, levelSemesterLabel, plural } from '@/lib/format';
 
 const LIVE_WAIT_MS = 2000;
 
@@ -34,14 +34,14 @@ function OverallCard({ semester, min }: { semester: StudentSemester; min: number
       <View
         className="flex-row items-center justify-between gap-4"
         accessible
-        accessibilityLabel={`Overall this term: ${percent === null ? 'no classes yet' : formatPercent(percent)}. ${plural(
+        accessibilityLabel={`Overall this semester: ${percent === null ? 'no classes yet' : formatPercent(percent)}. ${plural(
           semester.courses.length,
           'course'
         )}. Minimum ${min} percent.`}
       >
         <View className="gap-0.5">
           <Text variant="small" tone="muted">
-            Overall this term
+            Overall this semester
           </Text>
           <Text variant="stat" tabular tone={low ? 'warn' : 'default'}>
             {percent === null ? '—' : formatPercent(percent)}
@@ -77,12 +77,12 @@ function OverallTiles({ semester, min }: { semester: StudentSemester; min: numbe
   return (
     <View className="flex-row flex-wrap gap-5">
       <StatTile
-        label="Overall this term"
+        label="Overall this semester"
         value={percent === null ? '—' : formatPercent(percent)}
         hint={percent === null ? 'No classes yet' : low ? `Below the ${min}% minimum` : `Minimum ${min}%`}
         tone={low ? 'warn' : 'default'}
       />
-      <StatTile label="Courses" value={String(semester.courses.length)} hint={levelTermLabel(semester.level, semester.semester)} />
+      <StatTile label="Courses" value={String(semester.courses.length)} hint={levelSemesterLabel(semester.level, semester.semester)} />
       <StatTile
         label={`Courses below ${min}%`}
         value={below.value}
@@ -129,11 +129,11 @@ export default function StudentHome() {
   if (!user) return null;
   const profile = user.student_profile;
   const semester = data
-    ? currentSemester(data.semesters, profile ? { level: profile.current_level, term: profile.current_semester } : null)
+    ? currentSemester(data.semesters, profile ? { level: profile.current_level, semester: profile.current_semester } : null)
     : undefined;
   const meta = [
     profile ? String(profile.student_id) : null,
-    semester ? semester.label : profile ? levelTermLabel(profile.current_level, profile.current_semester) : null,
+    semester ? semester.label : profile ? levelSemesterLabel(profile.current_level, profile.current_semester) : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -189,7 +189,7 @@ export default function StudentHome() {
         {showFaceReminder ? <FaceReminder /> : null}
         {isDesktop ? <OverallTiles semester={semester} min={data.min} /> : <OverallCard semester={semester} min={data.min} />}
         <Card
-          title="Courses this term"
+          title="Courses this semester"
           padded={false}
           actions={
             <Link href="/student/courses" asChild>

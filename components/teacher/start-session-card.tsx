@@ -45,7 +45,7 @@ export function StartSessionCard({ courseInfoId, onStarted }: StartSessionCardPr
   return (
     <Card title="Start a session" className="gap-4">
       <Text tone="muted">
-        Students scan the QR code or type the 6-digit code. The code changes every 30 seconds.
+        Students scan the QR code or type the 6-digit code. The code changes every 5 minutes.
       </Text>
 
       <View className="gap-2">

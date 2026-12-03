@@ -15,7 +15,7 @@ import { authApi } from '@/lib/api/auth';
 import { isApiError } from '@/lib/api/client';
 import type { User } from '@/lib/api/types';
 import { departmentLabel, departmentShort } from '@/lib/departments';
-import { formatDate, fullName, levelTermLabel, roleLabel } from '@/lib/format';
+import { formatDate, fullName, levelSemesterLabel, roleLabel } from '@/lib/format';
 
 function Row({ label, value, first }: { label: string; value: string; first?: boolean }) {
   return (
@@ -38,8 +38,8 @@ function profileRows(user: User): { label: string; value: string }[] {
     rows.push(
       { label: 'Student ID', value: String(user.student_profile.student_id) },
       {
-        label: 'Level and term',
-        value: levelTermLabel(user.student_profile.current_level, user.student_profile.current_semester),
+        label: 'Level and semester',
+        value: levelSemesterLabel(user.student_profile.current_level, user.student_profile.current_semester),
       }
     );
   }
@@ -49,7 +49,7 @@ function profileRows(user: User): { label: string; value: string }[] {
 }
 
 const OTHER_CHANGES: Record<User['role'], string | null> = {
-  STUDENT: 'To change your email, student ID, level or term, ask an admin.',
+  STUDENT: 'To change your email, student ID, level or semester, ask an admin.',
   TEACHER: 'To change your email or employee ID, ask an admin.',
   ADMIN: null,
 };

@@ -141,14 +141,14 @@ export function isCurrentSemester(semester: Membership): boolean {
 
 export function currentSemester<T extends Membership>(
   semesters: T[],
-  prefer?: { level: string; term: string } | null
+  prefer?: { level: string; semester: string } | null
 ): T | undefined {
   const current = semesters.filter(isCurrentSemester);
-  const match = prefer ? current.find((semester) => semester.level === prefer.level && semester.semester === prefer.term) : undefined;
+  const match = prefer ? current.find((semester) => semester.level === prefer.level && semester.semester === prefer.semester) : undefined;
   return match ?? current[current.length - 1];
 }
 
-export function orderSemesters<T extends Membership>(semesters: T[], prefer?: { level: string; term: string } | null): T[] {
+export function orderSemesters<T extends Membership>(semesters: T[], prefer?: { level: string; semester: string } | null): T[] {
   const main = currentSemester(semesters, prefer);
   const otherCurrent = semesters.filter((semester) => semester !== main && isCurrentSemester(semester)).reverse();
   const others = semesters.filter((semester) => !isCurrentSemester(semester)).reverse();
@@ -216,14 +216,14 @@ export function describeCheckInError(
         ? {
             tone: 'warn',
             title: 'This QR code has expired',
-            message: 'The code changes every 30 seconds. Scan the QR again, or type the 6-digit code shown in class.',
+            message: 'The code changes every 5 minutes. Scan the QR again, or type the 6-digit code shown in class.',
             retry: false,
           }
         : {
             tone: 'warn',
             title: "That code didn't work",
             message:
-              'It is wrong, has expired, or is not for one of your classes. The code changes every 30 seconds: type the newest one.',
+              'It is wrong, has expired, or is not for one of your classes. The code changes every 5 minutes: type the newest one.',
             retry: false,
           };
     case 'not_enrolled':

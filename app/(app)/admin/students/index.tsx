@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Platform, View } from 'react-native';
 
 import { useAppConfig, useDebounced, useLoad } from '@/components/admin/hooks';
-import { levelOptions, termOptions } from '@/components/admin/options';
+import { levelOptions, semesterNumberOptions } from '@/components/admin/options';
 import { AccountPill, accountWords, FilterBar, FilterItem, LoadBlock, ResponsiveList, rowWords, TwoLines } from '@/components/admin/parts';
 import { ResetPasswordDialog } from '@/components/admin/password';
 import { FacesDialog, StudentFormDialog, StudentManageDialog } from '@/components/admin/student-dialogs';
@@ -24,7 +24,7 @@ import {
 } from '@/components/ui';
 import { adminApi, type AdminStudent, type PersonStatus } from '@/lib/api';
 import { toApiError } from '@/lib/api/client';
-import { formatDate, fullName, levelTermLabel, plural } from '@/lib/format';
+import { formatDate, fullName, levelSemesterLabel, plural } from '@/lib/format';
 
 const STATUS_OPTIONS: { label: string; value: PersonStatus }[] = [
   { label: 'Active', value: 'active' },
@@ -37,13 +37,13 @@ export default function AdminStudents() {
   const message = useMessage();
   const [search, setSearch] = React.useState('');
   const [level, setLevel] = React.useState('');
-  const [term, setTerm] = React.useState('');
+  const [semesterNo, setSemesterNo] = React.useState('');
   const [status, setStatus] = React.useState<PersonStatus>('active');
   const query = useDebounced(search.trim(), 300);
 
   const list = useLoad(
-    () => adminApi.students({ search: query, level: level || undefined, semester: term || undefined, status }).then((r) => r.students),
-    [query, level, term, status],
+    () => adminApi.students({ search: query, level: level || undefined, semester: semesterNo || undefined, status }).then((r) => r.students),
+    [query, level, semesterNo, status],
     { refreshOnFocus: true }
   );
 
@@ -54,7 +54,7 @@ export default function AdminStudents() {
   const [facesFor, setFacesFor] = React.useState<AdminStudent | null>(null);
   const [restoring, setRestoring] = React.useState(false);
 
-  const filtered = !!(query || level || term);
+  const filtered = !!(query || level || semesterNo);
   const replace = (student: AdminStudent) =>
     list.setData((rows) => (rows ? rows.map((row) => (row.id === student.id ? student : row)) : rows));
   const drop = (student: AdminStudent) => list.setData((rows) => (rows ? rows.filter((row) => row.id !== student.id) : rows));
@@ -119,7 +119,7 @@ export default function AdminStudents() {
         </View>
       ),
     },
-    { key: 'level', title: 'Level and term', flex: 1.2, render: (row) => levelTermLabel(row.current_level, row.current_semester) },
+    { key: 'level', title: 'Level and semester', flex: 1.2, render: (row) => levelSemesterLabel(row.current_level, row.current_semester) },
     {
       key: 'semester',
       title: 'Semester',
@@ -174,11 +174,11 @@ export default function AdminStudents() {
         </FilterItem>
         <FilterItem>
           <Select
-            label="Term"
+            label="Semester"
             hideLabel
-            value={term}
-            options={[{ label: 'All terms', value: '' }, ...termOptions(config)]}
-            onChange={setTerm}
+            value={semesterNo}
+            options={[{ label: 'All semesters', value: '' }, ...semesterNumberOptions(config)]}
+            onChange={setSemesterNo}
           />
         </FilterItem>
         <FilterItem>
@@ -209,7 +209,7 @@ export default function AdminStudents() {
                     onPress: () => {
                       setSearch('');
                       setLevel('');
-                      setTerm('');
+                      setSemesterNo('');
                     },
                   }}
                 />
@@ -235,7 +235,7 @@ export default function AdminStudents() {
                 itemLabel="students"
                 rowLabel={(row) =>
                   rowWords(
-                    `${fullName(row)}, ${row.student_id}, ${levelTermLabel(row.current_level, row.current_semester)}`,
+                    `${fullName(row)}, ${row.student_id}, ${levelSemesterLabel(row.current_level, row.current_semester)}`,
                     row.email,
                     `Last sign-in ${row.last_login ? formatDate(row.last_login) : 'never'}`,
                     accountWords(row),
@@ -246,7 +246,7 @@ export default function AdminStudents() {
                 }
                 phoneRow={(row) => ({
                   title: fullName(row),
-                  subtitle: `${row.student_id} · ${levelTermLabel(row.current_level, row.current_semester)}`,
+                  subtitle: `${row.student_id} · ${levelSemesterLabel(row.current_level, row.current_semester)}`,
                   children: (
                     <>
                       <Text variant="small" tone="muted">

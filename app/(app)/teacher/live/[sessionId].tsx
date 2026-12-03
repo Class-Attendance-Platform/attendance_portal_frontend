@@ -161,7 +161,7 @@ export default function TeacherLiveScreen() {
             {formatCode(live.code.code)}
           </Text>
           <Text tone="muted" align={wide ? 'left' : 'center'} style={{ fontSize: small ? 15 : 20, lineHeight: small ? 22 : 28 }}>
-            The code changes every 30 seconds
+            The code changes every 5 minutes
           </Text>
           <View className="mt-2 gap-2" style={{ width: wide ? Math.min(420, infoWidth) : infoWidth }}>
             <View className={wide ? 'flex-row items-baseline gap-2.5' : 'flex-row items-baseline justify-center gap-2.5'}>

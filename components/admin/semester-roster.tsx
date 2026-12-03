@@ -21,7 +21,7 @@ import {
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { adminApi, semesterClashes, type AdminStudent, type ApiError, type RosterMember, type Semester, type UUID } from '@/lib/api';
 import { toApiError } from '@/lib/api/client';
-import { formatDate, fullName, levelLabel, levelTermLabel, plural } from '@/lib/format';
+import { formatDate, fullName, levelLabel, levelSemesterLabel, plural } from '@/lib/format';
 import { useAppConfig, useDebounced, useLoad } from './hooks';
 import { levelOptions } from './options';
 import { FormError, LoadBlock, ResponsiveList, TwoLines } from './parts';
@@ -192,7 +192,7 @@ function AddStudentsDialog({
                     ? `In ${student.semester.label}`
                     : 'Not in an active semester';
               const description = [
-                levelTermLabel(student.current_level, student.current_semester),
+                levelSemesterLabel(student.current_level, student.current_semester),
                 where,
                 student.is_verified ? null : 'Waiting for approval',
               ]
@@ -324,7 +324,7 @@ export function SemesterRoster({ semester, onChanged }: { semester: Semester; on
                 message={
                   readOnly
                     ? 'This semester is deleted.'
-                    : 'Add the students of this level and term. Promoting a previous semester also adds them here.'
+                    : 'Add the students of this level and semester. Promoting a previous semester also adds them here.'
                 }
                 action={readOnly ? undefined : { label: 'Add students', icon: UserPlus, onPress: () => setAdding(true) }}
               />

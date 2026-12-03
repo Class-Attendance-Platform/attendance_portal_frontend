@@ -12,7 +12,7 @@ import { SemesterRoster } from '@/components/admin/semester-roster';
 import { Page } from '@/components/layout/Page';
 import { Button, Notice, PageHeader, Pill, Tabs, useTab, type TabItem } from '@/components/ui';
 import { adminApi, type Semester } from '@/lib/api';
-import { levelTermLabel, plural } from '@/lib/format';
+import { levelSemesterLabel, plural } from '@/lib/format';
 
 const TABS: TabItem[] = [
   { key: 'students', label: 'Students' },
@@ -39,7 +39,7 @@ export default function AdminSemester() {
     return (
       <PageHeader
         title={data?.label ?? 'Semester'}
-        breadcrumb={[{ label: 'Semesters', href: '/admin/semesters' }, { label: data ? levelTermLabel(data.level, data.semester) : 'Semester' }]}
+        breadcrumb={[{ label: 'Semesters', href: '/admin/semesters' }, { label: data ? levelSemesterLabel(data.level, data.semester) : 'Semester' }]}
         meta={
           data
             ? `${state?.label} · ${semesterDates(data)} · ${plural(data.student_count, 'student')} · ${plural(data.course_count, 'course')}`

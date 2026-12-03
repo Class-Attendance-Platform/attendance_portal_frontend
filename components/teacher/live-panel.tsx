@@ -221,7 +221,7 @@ export function LivePanel({ session, courseInfoId, live }: LivePanelProps) {
             {code ? formatCode(code.code) : '––– –––'}
           </Text>
           <Text variant="small" tone="muted">
-            The code changes every 30 seconds
+            The code changes every 5 minutes
           </Text>
           <View className="mt-1.5 flex-row flex-wrap items-baseline gap-1.5">
             <Text weight="bold" tabular>

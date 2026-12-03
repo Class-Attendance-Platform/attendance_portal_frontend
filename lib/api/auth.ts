@@ -46,10 +46,9 @@ export interface TeacherRegisterBody {
 
 export type RegisterBody = StudentRegisterBody | TeacherRegisterBody;
 
-export interface RegisterResponse extends OkMessage, TokenPair {
-  status: 'approved';
-  user: User;
-}
+export type RegisterResponse =
+  | (OkMessage & TokenPair & { status: 'approved'; user: User })
+  | (OkMessage & { status: 'pending' });
 
 export interface MeResponse extends Ok {
   user: User;

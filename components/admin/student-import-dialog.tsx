@@ -26,7 +26,7 @@ import { todayISO } from '@/lib/dates';
 import { plural } from '@/lib/format';
 
 const SAMPLE = [
-  ['student_id', 'name', 'email', 'level', 'term'],
+  ['student_id', 'name', 'email', 'level', 'semester'],
   ['2302001', 'Ayesha Rahman', 'ayesha.rahman@example.com', 'Third', 'I'],
   ['2302002', 'Tanvir Hasan', 'tanvir.hasan@example.com', '3', '1'],
 ];

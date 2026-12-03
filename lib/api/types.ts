@@ -5,7 +5,7 @@ export type ISODateTime = string;
 export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
 
 export type Level = string;
-export type Term = string;
+export type SemesterNumber = string;
 
 export type AttendanceStatus = 'PRESENT' | 'ABSENT';
 export type CheckInMethod = 'QR' | 'CODE' | 'TEACHER' | 'FINGERPRINT';
@@ -24,7 +24,7 @@ export interface StudentProfileRef {
   id: UUID;
   student_id: number;
   current_level: Level;
-  current_semester: Term;
+  current_semester: SemesterNumber;
 }
 
 export interface TeacherProfileRef {

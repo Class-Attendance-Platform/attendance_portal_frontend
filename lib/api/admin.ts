@@ -1,6 +1,6 @@
 import { appendFile, type UploadFile } from '../upload';
 import { api, MULTIPART, type ApiError } from './client';
-import type { Delivery, ISODate, ISODateTime, Level, Ok, OkMessage, PersonRef, Role, Term, UUID } from './types';
+import type { Delivery, ISODate, ISODateTime, Level, Ok, OkMessage, PersonRef, Role, SemesterNumber, UUID } from './types';
 
 export const ADMIN_ERRORS = {
   levelHasActiveSemester: 'level_has_active_semester',
@@ -31,7 +31,7 @@ export interface PendingUser {
   date_joined: ISODateTime;
   student_id?: number;
   current_level?: Level;
-  current_semester?: Term;
+  current_semester?: SemesterNumber;
   employee_id?: string;
 }
 
@@ -60,7 +60,7 @@ export interface AdminStudent {
   userName: string;
   student_id: number;
   current_level: Level;
-  current_semester: Term;
+  current_semester: SemesterNumber;
   is_verified: boolean;
   is_active: boolean;
   deleted: boolean;
@@ -72,7 +72,7 @@ export interface AdminStudent {
 export interface StudentQuery {
   search?: string;
   level?: Level;
-  semester?: Term;
+  semester?: SemesterNumber;
   status?: PersonStatus;
 }
 
@@ -82,7 +82,7 @@ export interface CreateStudentBody {
   last_name: string;
   student_id: number;
   current_level: Level;
-  current_semester: Term;
+  current_semester: SemesterNumber;
   password: string;
 }
 
@@ -126,7 +126,7 @@ export interface ImportRow {
   name: string;
   email: string;
   level: string;
-  term: string;
+  semester: string;
   status: ImportRowStatus;
   errors: string[];
 }
@@ -147,7 +147,7 @@ export interface ImportOptions {
 export interface Semester {
   id: UUID;
   level: Level;
-  semester: Term;
+  semester: SemesterNumber;
   session: string;
   label: string;
   start_date: ISODate | null;
@@ -163,7 +163,7 @@ export type SemesterStatus = 'active' | 'finished' | 'deleted' | 'all';
 
 export interface CreateSemesterBody {
   level: Level;
-  semester: Term;
+  semester: SemesterNumber;
   session: string;
   start_date?: ISODate | null;
   end_date?: ISODate | null;

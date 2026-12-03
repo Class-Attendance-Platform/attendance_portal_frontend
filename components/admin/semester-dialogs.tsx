@@ -8,7 +8,7 @@ import { toApiError } from '@/lib/api/client';
 import { compareISODate } from '@/lib/dates';
 import { formatDate, levelLabel } from '@/lib/format';
 import { useAppConfig } from './hooks';
-import { cleanSession, currentSession, levelOptions, termOptions } from './options';
+import { cleanSession, currentSession, levelOptions, semesterNumberOptions } from './options';
 import { fieldError, FormError, SemesterClashNotice } from './parts';
 import { FieldCell, FieldRow } from './student-dialogs';
 
@@ -95,7 +95,7 @@ export function SemesterFormDialog({
   async function save() {
     const problems: Partial<Record<keyof Form, string>> = {};
     if (!form.level) problems.level = 'Choose the level.';
-    if (!form.semester) problems.semester = 'Choose the term.';
+    if (!form.semester) problems.semester = 'Choose the semester.';
     if (!form.session.trim()) problems.session = 'Enter the session, e.g. 2025-26.';
     if (form.start_date && form.end_date && compareISODate(form.end_date, form.start_date) < 0) {
       problems.end_date = 'The end date cannot be before the start date.';
@@ -140,8 +140,8 @@ export function SemesterFormDialog({
       title={semester ? 'Edit semester' : 'New semester'}
       description={
         semester
-          ? `${semester.label}. Level and term cannot change.`
-          : 'One semester per level and term. Its class group is made with it; add students and courses next.'
+          ? `${semester.label}. Level and semester cannot change.`
+          : 'Only one per level and semester. Its class group is made with it; add students and courses next.'
       }
       dismissable={!saving}
       actions={
@@ -164,7 +164,7 @@ export function SemesterFormDialog({
               <Select label="Level" required value={form.level || null} options={levelOptions(config)} onChange={set('level')} error={err('level')} />
             </FieldCell>
             <FieldCell>
-              <Select label="Term" required value={form.semester || null} options={termOptions(config)} onChange={set('semester')} error={err('semester')} />
+              <Select label="Semester" required value={form.semester || null} options={semesterNumberOptions(config)} onChange={set('semester')} error={err('semester')} />
             </FieldCell>
           </FieldRow>
         )}

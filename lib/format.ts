@@ -85,11 +85,11 @@ export function levelLabel(level: string | number | null | undefined): string {
   return level ? `Level ${level}` : EMPTY;
 }
 
-export function levelTermLabel(level: string | number | null | undefined, term: string | null | undefined): string {
-  if (!level && !term) return EMPTY;
-  if (!term) return levelLabel(level);
-  if (!level) return `Term ${term}`;
-  return `${levelLabel(level)} · Term ${term}`;
+export function levelSemesterLabel(level: string | number | null | undefined, semester: string | null | undefined): string {
+  if (!level && !semester) return EMPTY;
+  if (!semester) return levelLabel(level);
+  if (!level) return `Semester ${semester}`;
+  return `${levelLabel(level)} · Semester ${semester}`;
 }
 
 type Named = {
